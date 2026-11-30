@@ -1,4 +1,5 @@
 ﻿using Clinic.Data.Entities;
+using Clinic.Data.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,6 @@ using System.Text;
 
 namespace Clinic.Data
 {
-    // IdentityDbContext<user type, role type, key type>
     public class ClinicDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
     {
         public ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base(options) { }
@@ -31,10 +31,19 @@ namespace Clinic.Data
         public DbSet<WorkingHours> WorkingHours => Set<WorkingHours>();
         public DbSet<TimeOff> TimeOff => Set<TimeOff>();
 
+        // Patients
+        public DbSet<Patient> Patients => Set<Patient>();
+        public DbSet<PatientRelation> PatientRelations => Set<PatientRelation>();
+        public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
+
         protected override void ConfigureConventions(ModelConfigurationBuilder c)
         {
             c.Properties<DateTime>().HaveColumnType("timestamp without time zone");
             c.Properties<decimal>().HavePrecision(10, 2);
+
+            // Enums stored by name: 'Child', not 0
+            c.Properties<Relationship>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<ConsentType>().HaveConversion<string>().HaveMaxLength(30);
         }
 
         protected override void OnModelCreating(ModelBuilder b)

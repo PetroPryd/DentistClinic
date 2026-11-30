@@ -14,7 +14,8 @@ namespace Clinic.Data.Entities
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; }
 
-        // Set only if this login belongs to a dentist (one-to-one)
+        // Set only if this login belongs to a dentist / a patient
         public Dentist? Dentist { get; set; }
+        public Patient? Patient { get; set; }
     }
 }

@@ -268,6 +268,52 @@ namespace Clinic.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.ConsentRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Granted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("granted");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("PolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("policy_version");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<int?>("RecordedByPatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("recorded_by_patient_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_consent_records");
+
+                    b.HasIndex("PatientId", "Type", "RecordedAt")
+                        .HasDatabaseName("ix_consent_records_patient_id_type_recorded_at");
+
+                    b.ToTable("consent_records", (string)null);
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
                 {
                     b.Property<int>("Id")
@@ -408,6 +454,139 @@ namespace Clinic.Data.Migrations
                         .HasFilter("is_default");
 
                     b.ToTable("languages", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AnonymizedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("anonymized_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateOnly>("DateOfBirth")
+                        .HasColumnType("date")
+                        .HasColumnName("date_of_birth");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("first_name");
+
+                    b.Property<bool>("IsAnonymized")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_anonymized");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("last_name");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("normalized_email");
+
+                    b.Property<string>("Oib")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("oib");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("PreferredLanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("preferred_language_code");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_patients");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("ix_patients_normalized_email");
+
+                    b.HasIndex("Phone")
+                        .HasDatabaseName("ix_patients_phone");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_patients_user_id");
+
+                    b.HasIndex("LastName", "FirstName")
+                        .HasDatabaseName("ix_patients_last_name_first_name");
+
+                    b.ToTable("patients", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_patients_oib", "oib IS NULL OR oib ~ '^[0-9]{11}$'");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.PatientRelation", b =>
+                {
+                    b.Property<int>("GuardianPatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("guardian_patient_id");
+
+                    b.Property<int>("DependentPatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dependent_patient_id");
+
+                    b.Property<bool>("CanBook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_book");
+
+                    b.Property<bool>("CanViewHistory")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_view_history");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Relationship")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("relationship");
+
+                    b.HasKey("GuardianPatientId", "DependentPatientId")
+                        .HasName("pk_patient_relations");
+
+                    b.HasIndex("DependentPatientId")
+                        .HasDatabaseName("ix_patient_relations_dependent_patient_id");
+
+                    b.ToTable("patient_relations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_patient_relations_not_self", "guardian_patient_id <> dependent_patient_id");
+                        });
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>
@@ -819,6 +998,18 @@ namespace Clinic.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.ConsentRecord", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Patient", "Patient")
+                        .WithMany("Consents")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_consent_records_patients_patient_id");
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
                 {
                     b.HasOne("Clinic.Data.Entities.ApplicationUser", "User")
@@ -871,6 +1062,38 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Dentist");
 
                     b.Navigation("Language");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.ApplicationUser", "User")
+                        .WithOne("Patient")
+                        .HasForeignKey("Clinic.Data.Entities.Patient", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_patients_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.PatientRelation", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Patient", "Dependent")
+                        .WithMany("Guardians")
+                        .HasForeignKey("DependentPatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_patient_relations_patients_dependent_patient_id");
+
+                    b.HasOne("Clinic.Data.Entities.Patient", "Guardian")
+                        .WithMany("Dependents")
+                        .HasForeignKey("GuardianPatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_patient_relations_patients_guardian_patient_id");
+
+                    b.Navigation("Dependent");
+
+                    b.Navigation("Guardian");
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>
@@ -1032,6 +1255,8 @@ namespace Clinic.Data.Migrations
             modelBuilder.Entity("Clinic.Data.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("Dentist");
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
@@ -1043,6 +1268,15 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Translations");
 
                     b.Navigation("WorkingHours");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
+                {
+                    b.Navigation("Consents");
+
+                    b.Navigation("Dependents");
+
+                    b.Navigation("Guardians");
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>

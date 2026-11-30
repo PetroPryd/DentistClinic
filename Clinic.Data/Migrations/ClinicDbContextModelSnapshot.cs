@@ -310,6 +310,176 @@ namespace Clinic.Data.Migrations
                     b.ToTable("languages", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_minutes");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_url");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsBookableOnline")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_bookable_online");
+
+                    b.Property<int?>("MaxAge")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_age");
+
+                    b.Property<int?>("MinAge")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_age");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("ProcedureCategoryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("procedure_category_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id")
+                        .HasName("pk_procedures");
+
+                    b.HasIndex("ProcedureCategoryId", "SortOrder")
+                        .HasDatabaseName("ix_procedures_procedure_category_id_sort_order");
+
+                    b.ToTable("procedures", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_procedures_age", "min_age IS NULL OR max_age IS NULL OR min_age <= max_age");
+
+                            t.HasCheckConstraint("ck_procedures_duration", "duration_minutes > 0");
+
+                            t.HasCheckConstraint("ck_procedures_price", "price >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id")
+                        .HasName("pk_procedure_categories");
+
+                    b.ToTable("procedure_categories", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureCategoryTranslation", b =>
+                {
+                    b.Property<int>("ProcedureCategoryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("procedure_category_id");
+
+                    b.Property<string>("LanguageCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.HasKey("ProcedureCategoryId", "LanguageCode")
+                        .HasName("pk_procedure_category_translations");
+
+                    b.HasIndex("LanguageCode")
+                        .HasDatabaseName("ix_procedure_category_translations_language_code");
+
+                    b.ToTable("procedure_category_translations", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureConflict", b =>
+                {
+                    b.Property<int>("ProcedureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<int>("ConflictsWithProcedureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("conflicts_with_procedure_id");
+
+                    b.HasKey("ProcedureId", "ConflictsWithProcedureId")
+                        .HasName("pk_procedure_conflicts");
+
+                    b.HasIndex("ConflictsWithProcedureId")
+                        .HasDatabaseName("ix_procedure_conflicts_conflicts_with_procedure_id");
+
+                    b.ToTable("procedure_conflicts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_procedure_conflicts_order", "procedure_id < conflicts_with_procedure_id");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureTranslation", b =>
+                {
+                    b.Property<int>("ProcedureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<string>("LanguageCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.HasKey("ProcedureId", "LanguageCode")
+                        .HasName("pk_procedure_translations");
+
+                    b.HasIndex("LanguageCode")
+                        .HasDatabaseName("ix_procedure_translations_language_code");
+
+                    b.ToTable("procedure_translations", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
                 {
                     b.Property<int>("Id")
@@ -474,6 +644,81 @@ namespace Clinic.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.ProcedureCategory", "Category")
+                        .WithMany("Procedures")
+                        .HasForeignKey("ProcedureCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedures_procedure_categories_procedure_category_id");
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureCategoryTranslation", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_category_translations_languages_language_code");
+
+                    b.HasOne("Clinic.Data.Entities.ProcedureCategory", "ProcedureCategory")
+                        .WithMany("Translations")
+                        .HasForeignKey("ProcedureCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_category_translations_procedure_categories_proced");
+
+                    b.Navigation("Language");
+
+                    b.Navigation("ProcedureCategory");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureConflict", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Procedure", "ConflictsWith")
+                        .WithMany()
+                        .HasForeignKey("ConflictsWithProcedureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_conflicts_procedures_conflicts_with_procedure_id");
+
+                    b.HasOne("Clinic.Data.Entities.Procedure", "Procedure")
+                        .WithMany("Conflicts")
+                        .HasForeignKey("ProcedureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_conflicts_procedures_procedure_id");
+
+                    b.Navigation("ConflictsWith");
+
+                    b.Navigation("Procedure");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureTranslation", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_translations_languages_language_code");
+
+                    b.HasOne("Clinic.Data.Entities.Procedure", "Procedure")
+                        .WithMany("Translations")
+                        .HasForeignKey("ProcedureId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_procedure_translations_procedures_procedure_id");
+
+                    b.Navigation("Language");
+
+                    b.Navigation("Procedure");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
@@ -529,6 +774,20 @@ namespace Clinic.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>
+                {
+                    b.Navigation("Conflicts");
+
+                    b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ProcedureCategory", b =>
+                {
+                    b.Navigation("Procedures");
+
+                    b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618
         }

@@ -13,9 +13,16 @@ namespace Clinic.Data
     {
         public ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base(options) { }
 
-        // Users, Roles, UserRoles... come from IdentityDbContext. Don't add your own.
+        // Settings
         public DbSet<Language> Languages => Set<Language>();
         public DbSet<ClinicSettings> ClinicSettings => Set<ClinicSettings>();
+
+        // Catalog
+        public DbSet<ProcedureCategory> ProcedureCategories => Set<ProcedureCategory>();
+        public DbSet<ProcedureCategoryTranslation> ProcedureCategoryTranslations => Set<ProcedureCategoryTranslation>();
+        public DbSet<Procedure> Procedures => Set<Procedure>();
+        public DbSet<ProcedureTranslation> ProcedureTranslations => Set<ProcedureTranslation>();
+        public DbSet<ProcedureConflict> ProcedureConflicts => Set<ProcedureConflict>();
 
         protected override void ConfigureConventions(ModelConfigurationBuilder c)
         {
@@ -25,11 +32,8 @@ namespace Clinic.Data
 
         protected override void OnModelCreating(ModelBuilder b)
         {
-            // MUST be first: configures the 7 Identity tables (keys, indexes, relationships).
-            // Without it you get errors like "The entity type 'IdentityUserLogin<int>' requires a primary key".
             base.OnModelCreating(b);
 
-            // Identity's default names are AspNetUsers, AspNetRoles... Shorter names:
             b.Entity<ApplicationUser>().ToTable("users");
             b.Entity<IdentityRole<int>>().ToTable("roles");
             b.Entity<IdentityUserRole<int>>().ToTable("user_roles");
@@ -39,6 +43,22 @@ namespace Clinic.Data
             b.Entity<IdentityRoleClaim<int>>().ToTable("role_claims");
 
             b.ApplyConfigurationsFromAssembly(typeof(ClinicDbContext).Assembly);
+
+            // Delete behavior for every foreign key in the model. This runs last, so it wins.
+            //  - Translations: Cascade (they belong to their parent row)
+            //  - Identity's own tables: keep Identity's settings
+            //  - Everything else: Restrict (history must never be deleted by accident)
+            foreach (var fk in b.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+            {
+                var dependent = fk.DeclaringEntityType.ClrType;   // the class that holds the FK column
+
+                if (dependent.Namespace?.StartsWith("Microsoft.AspNetCore.Identity") == true)
+                    continue;
+
+                fk.DeleteBehavior = typeof(TranslationBase).IsAssignableFrom(dependent)
+                    ? DeleteBehavior.Cascade
+                    : DeleteBehavior.Restrict;
+            }
         }
     }
 }

@@ -13,5 +13,8 @@ namespace Clinic.Data.Entities
         [MaxLength(10)] public string PreferredLanguageCode { get; set; } = "hr";
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; }
+
+        // Set only if this login belongs to a dentist (one-to-one)
+        public Dentist? Dentist { get; set; }
     }
 }

@@ -24,6 +24,13 @@ namespace Clinic.Data
         public DbSet<ProcedureTranslation> ProcedureTranslations => Set<ProcedureTranslation>();
         public DbSet<ProcedureConflict> ProcedureConflicts => Set<ProcedureConflict>();
 
+        // Staff
+        public DbSet<Dentist> Dentists => Set<Dentist>();
+        public DbSet<DentistTranslation> DentistTranslations => Set<DentistTranslation>();
+        public DbSet<DentistProcedure> DentistProcedures => Set<DentistProcedure>();
+        public DbSet<WorkingHours> WorkingHours => Set<WorkingHours>();
+        public DbSet<TimeOff> TimeOff => Set<TimeOff>();
+
         protected override void ConfigureConventions(ModelConfigurationBuilder c)
         {
             c.Properties<DateTime>().HaveColumnType("timestamp without time zone");
@@ -44,13 +51,9 @@ namespace Clinic.Data
 
             b.ApplyConfigurationsFromAssembly(typeof(ClinicDbContext).Assembly);
 
-            // Delete behavior for every foreign key in the model. This runs last, so it wins.
-            //  - Translations: Cascade (they belong to their parent row)
-            //  - Identity's own tables: keep Identity's settings
-            //  - Everything else: Restrict (history must never be deleted by accident)
             foreach (var fk in b.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
-                var dependent = fk.DeclaringEntityType.ClrType;   // the class that holds the FK column
+                var dependent = fk.DeclaringEntityType.ClrType;
 
                 if (dependent.Namespace?.StartsWith("Microsoft.AspNetCore.Identity") == true)
                     continue;

@@ -268,6 +268,106 @@ namespace Clinic.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CalendarColor")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("calendar_color");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("photo_url");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("title");
+
+                    b.Property<bool>("TreatsChildren")
+                        .HasColumnType("boolean")
+                        .HasColumnName("treats_children");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dentists");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_dentists_user_id");
+
+                    b.ToTable("dentists", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.DentistProcedure", b =>
+                {
+                    b.Property<int>("DentistId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dentist_id");
+
+                    b.Property<int>("ProcedureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("procedure_id");
+
+                    b.HasKey("DentistId", "ProcedureId")
+                        .HasName("pk_dentist_procedures");
+
+                    b.HasIndex("ProcedureId")
+                        .HasDatabaseName("ix_dentist_procedures_procedure_id");
+
+                    b.ToTable("dentist_procedures", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.DentistTranslation", b =>
+                {
+                    b.Property<int>("DentistId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dentist_id");
+
+                    b.Property<string>("LanguageCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Bio")
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)")
+                        .HasColumnName("bio");
+
+                    b.Property<string>("Specialization")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("specialization");
+
+                    b.HasKey("DentistId", "LanguageCode")
+                        .HasName("pk_dentist_translations");
+
+                    b.HasIndex("LanguageCode")
+                        .HasDatabaseName("ix_dentist_translations_language_code");
+
+                    b.ToTable("dentist_translations", (string)null);
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Language", b =>
                 {
                     b.Property<string>("Code")
@@ -480,6 +580,81 @@ namespace Clinic.Data.Migrations
                     b.ToTable("procedure_translations", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.TimeOff", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DentistId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dentist_id");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("starts_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_time_off");
+
+                    b.HasIndex("DentistId", "StartsAt")
+                        .HasDatabaseName("ix_time_off_dentist_id_starts_at");
+
+                    b.ToTable("time_off", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_time_off_range", "ends_at > starts_at");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.WorkingHours", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer")
+                        .HasColumnName("day_of_week");
+
+                    b.Property<int>("DentistId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dentist_id");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.HasKey("Id")
+                        .HasName("pk_working_hours");
+
+                    b.HasIndex("DentistId", "DayOfWeek")
+                        .HasDatabaseName("ix_working_hours_dentist_id_day_of_week");
+
+                    b.ToTable("working_hours", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_working_hours_range", "end_time > start_time");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
                 {
                     b.Property<int>("Id")
@@ -644,6 +819,60 @@ namespace Clinic.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.ApplicationUser", "User")
+                        .WithOne("Dentist")
+                        .HasForeignKey("Clinic.Data.Entities.Dentist", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_dentists_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.DentistProcedure", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
+                        .WithMany("DentistProcedures")
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_dentist_procedures_dentists_dentist_id");
+
+                    b.HasOne("Clinic.Data.Entities.Procedure", "Procedure")
+                        .WithMany("DentistProcedures")
+                        .HasForeignKey("ProcedureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_dentist_procedures_procedures_procedure_id");
+
+                    b.Navigation("Dentist");
+
+                    b.Navigation("Procedure");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.DentistTranslation", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
+                        .WithMany("Translations")
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_dentist_translations_dentists_dentist_id");
+
+                    b.HasOne("Clinic.Data.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_dentist_translations_languages_language_code");
+
+                    b.Navigation("Dentist");
+
+                    b.Navigation("Language");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>
                 {
                     b.HasOne("Clinic.Data.Entities.ProcedureCategory", "Category")
@@ -719,6 +948,30 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Procedure");
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.TimeOff", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
+                        .WithMany("TimeOff")
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_time_off_dentists_dentist_id");
+
+                    b.Navigation("Dentist");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.WorkingHours", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
+                        .WithMany("WorkingHours")
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_working_hours_dentists_dentist_id");
+
+                    b.Navigation("Dentist");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
@@ -776,9 +1029,27 @@ namespace Clinic.Data.Migrations
                         .HasConstraintName("fk_user_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.ApplicationUser", b =>
+                {
+                    b.Navigation("Dentist");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
+                {
+                    b.Navigation("DentistProcedures");
+
+                    b.Navigation("TimeOff");
+
+                    b.Navigation("Translations");
+
+                    b.Navigation("WorkingHours");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Procedure", b =>
                 {
                     b.Navigation("Conflicts");
+
+                    b.Navigation("DentistProcedures");
 
                     b.Navigation("Translations");
                 });

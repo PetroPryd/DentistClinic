@@ -22,5 +22,6 @@ namespace Clinic.Data.Entities
         public List<DentistProcedure> DentistProcedures { get; set; } = new();
         public List<WorkingHours> WorkingHours { get; set; } = new();
         public List<TimeOff> TimeOff { get; set; } = new();
+        public List<Appointment> Appointments { get; set; } = new();
     }
 }

@@ -36,19 +36,31 @@ namespace Clinic.Data
         public DbSet<PatientRelation> PatientRelations => Set<PatientRelation>();
         public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
 
+        // Booking
+        public DbSet<Booking> Bookings => Set<Booking>();
+        public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<AppointmentProcedure> AppointmentProcedures => Set<AppointmentProcedure>();
+
         protected override void ConfigureConventions(ModelConfigurationBuilder c)
         {
             c.Properties<DateTime>().HaveColumnType("timestamp without time zone");
             c.Properties<decimal>().HavePrecision(10, 2);
 
-            // Enums stored by name: 'Child', not 0
+            // Enums stored by name
             c.Properties<Relationship>().HaveConversion<string>().HaveMaxLength(30);
             c.Properties<ConsentType>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<BookingMode>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<BookingStatus>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<BookingSource>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<AppointmentStatus>().HaveConversion<string>().HaveMaxLength(30);
         }
 
         protected override void OnModelCreating(ModelBuilder b)
         {
             base.OnModelCreating(b);
+
+            // PostgreSQL extension needed by the overlap exclusion constraints
+            b.HasPostgresExtension("btree_gist");
 
             b.Entity<ApplicationUser>().ToTable("users");
             b.Entity<IdentityRole<int>>().ToTable("roles");

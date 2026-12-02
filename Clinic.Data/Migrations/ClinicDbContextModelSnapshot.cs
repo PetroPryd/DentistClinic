@@ -20,6 +20,7 @@ namespace Clinic.Data.Migrations
                 .HasAnnotation("ProductVersion", "10.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Clinic.Data.Entities.ApplicationUser", b =>
@@ -129,6 +130,204 @@ namespace Clinic.Data.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Appointment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("integer")
+                        .HasColumnName("booking_id");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<int?>("CancelledByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancelled_by_user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DentistId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dentist_id");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("PatientNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("patient_note");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("total_price");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_appointments");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_appointments_booking_id");
+
+                    b.HasIndex("CancelledByUserId")
+                        .HasDatabaseName("ix_appointments_cancelled_by_user_id");
+
+                    b.HasIndex("DentistId", "StartsAt")
+                        .HasDatabaseName("ix_appointments_dentist_id_starts_at");
+
+                    b.HasIndex("PatientId", "StartsAt")
+                        .HasDatabaseName("ix_appointments_patient_id_starts_at");
+
+                    b.HasIndex("Status", "StartsAt")
+                        .HasDatabaseName("ix_appointments_status_starts_at");
+
+                    b.ToTable("appointments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_appointments_price", "total_price >= 0");
+
+                            t.HasCheckConstraint("ck_appointments_range", "ends_at > starts_at");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.AppointmentProcedure", b =>
+                {
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("appointment_id");
+
+                    b.Property<int>("ProcedureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<int>("DurationAtBooking")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_at_booking");
+
+                    b.Property<decimal>("PriceAtBooking")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("price_at_booking");
+
+                    b.HasKey("AppointmentId", "ProcedureId")
+                        .HasName("pk_appointment_procedures");
+
+                    b.HasIndex("ProcedureId")
+                        .HasDatabaseName("ix_appointment_procedures_procedure_id");
+
+                    b.ToTable("appointment_procedures", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_appointment_procedures_values", "price_at_booking >= 0 AND duration_at_booking > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Booking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BookedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("booked_by_user_id");
+
+                    b.Property<int>("ContactPatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("contact_patient_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("VerificationExpiresAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("verification_expires_at");
+
+                    b.Property<string>("VerificationTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("verification_token_hash");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bookings");
+
+                    b.HasIndex("BookedByUserId")
+                        .HasDatabaseName("ix_bookings_booked_by_user_id");
+
+                    b.HasIndex("ContactPatientId")
+                        .HasDatabaseName("ix_bookings_contact_patient_id");
+
+                    b.HasIndex("VerificationTokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bookings_verification_token_hash");
+
+                    b.HasIndex("Status", "VerificationExpiresAt")
+                        .HasDatabaseName("ix_bookings_status_verification_expires_at");
+
+                    b.ToTable("bookings", (string)null);
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.ClinicSettings", b =>
@@ -998,6 +1197,85 @@ namespace Clinic.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Appointment", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Booking", "Booking")
+                        .WithMany("Appointments")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointments_bookings_booking_id");
+
+                    b.HasOne("Clinic.Data.Entities.ApplicationUser", "CancelledByUser")
+                        .WithMany()
+                        .HasForeignKey("CancelledByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_appointments_users_cancelled_by_user_id");
+
+                    b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
+                        .WithMany("Appointments")
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointments_dentists_dentist_id");
+
+                    b.HasOne("Clinic.Data.Entities.Patient", "Patient")
+                        .WithMany("Appointments")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointments_patients_patient_id");
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("CancelledByUser");
+
+                    b.Navigation("Dentist");
+
+                    b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.AppointmentProcedure", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Appointment", "Appointment")
+                        .WithMany("Procedures")
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointment_procedures_appointments_appointment_id");
+
+                    b.HasOne("Clinic.Data.Entities.Procedure", "Procedure")
+                        .WithMany()
+                        .HasForeignKey("ProcedureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointment_procedures_procedures_procedure_id");
+
+                    b.Navigation("Appointment");
+
+                    b.Navigation("Procedure");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Booking", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.ApplicationUser", "BookedByUser")
+                        .WithMany()
+                        .HasForeignKey("BookedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bookings_users_booked_by_user_id");
+
+                    b.HasOne("Clinic.Data.Entities.Patient", "ContactPatient")
+                        .WithMany()
+                        .HasForeignKey("ContactPatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_patients_contact_patient_id");
+
+                    b.Navigation("BookedByUser");
+
+                    b.Navigation("ContactPatient");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.ConsentRecord", b =>
                 {
                     b.HasOne("Clinic.Data.Entities.Patient", "Patient")
@@ -1259,8 +1537,20 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Patient");
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Appointment", b =>
+                {
+                    b.Navigation("Procedures");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.Booking", b =>
+                {
+                    b.Navigation("Appointments");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
                 {
+                    b.Navigation("Appointments");
+
                     b.Navigation("DentistProcedures");
 
                     b.Navigation("TimeOff");
@@ -1272,6 +1562,8 @@ namespace Clinic.Data.Migrations
 
             modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
                 {
+                    b.Navigation("Appointments");
+
                     b.Navigation("Consents");
 
                     b.Navigation("Dependents");

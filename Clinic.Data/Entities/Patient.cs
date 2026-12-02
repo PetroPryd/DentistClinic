@@ -35,5 +35,6 @@ namespace Clinic.Data.Entities
         public List<PatientRelation> Dependents { get; set; } = new();  // people I manage
         public List<PatientRelation> Guardians { get; set; } = new();   // people who manage me
         public List<ConsentRecord> Consents { get; set; } = new();
+        public List<Appointment> Appointments { get; set; } = new();
     }
 }

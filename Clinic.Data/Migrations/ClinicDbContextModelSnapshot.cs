@@ -257,6 +257,65 @@ namespace Clinic.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.AuditLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("details");
+
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)")
+                        .HasColumnName("ip_address");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<int?>("PatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("patient_id");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_logs");
+
+                    b.HasIndex("PatientId", "OccurredAt")
+                        .HasDatabaseName("ix_audit_logs_patient_id_occurred_at");
+
+                    b.HasIndex("UserId", "OccurredAt")
+                        .HasDatabaseName("ix_audit_logs_user_id_occurred_at");
+
+                    b.ToTable("audit_logs", (string)null);
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Booking", b =>
                 {
                     b.Property<int>("Id")
@@ -655,6 +714,101 @@ namespace Clinic.Data.Migrations
                     b.ToTable("languages", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<int?>("BookingId")
+                        .HasColumnType("integer")
+                        .HasColumnName("booking_id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("channel");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("last_error");
+
+                    b.Property<int>("RecipientPatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("recipient_patient_id");
+
+                    b.Property<DateTime>("ScheduledFor")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("scheduled_for");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("subject");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<int?>("WaitlistEntryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("waitlist_entry_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notifications");
+
+                    b.HasIndex("RecipientPatientId")
+                        .HasDatabaseName("ix_notifications_recipient_patient_id");
+
+                    b.HasIndex("WaitlistEntryId")
+                        .HasDatabaseName("ix_notifications_waitlist_entry_id");
+
+                    b.HasIndex("Status", "ScheduledFor")
+                        .HasDatabaseName("ix_notifications_status_scheduled_for");
+
+                    b.HasIndex("BookingId", "Type", "Channel")
+                        .IsUnique()
+                        .HasDatabaseName("ix_notifications_booking_id_type_channel")
+                        .HasFilter("status = 'Pending' AND booking_id IS NOT NULL");
+
+                    b.ToTable("notifications", (string)null);
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
                 {
                     b.Property<int>("Id")
@@ -993,6 +1147,153 @@ namespace Clinic.Data.Migrations
                     b.ToTable("time_off", null, t =>
                         {
                             t.HasCheckConstraint("ck_time_off_range", "ends_at > starts_at");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.TreatmentItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("notes");
+
+                    b.Property<int>("ProcedureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<short?>("ToothNumber")
+                        .HasColumnType("smallint")
+                        .HasColumnName("tooth_number");
+
+                    b.Property<int>("TreatmentRecordId")
+                        .HasColumnType("integer")
+                        .HasColumnName("treatment_record_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_treatment_items");
+
+                    b.HasIndex("ProcedureId")
+                        .HasDatabaseName("ix_treatment_items_procedure_id");
+
+                    b.HasIndex("ToothNumber")
+                        .HasDatabaseName("ix_treatment_items_tooth_number");
+
+                    b.HasIndex("TreatmentRecordId")
+                        .HasDatabaseName("ix_treatment_items_treatment_record_id");
+
+                    b.ToTable("treatment_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_treatment_items_tooth", "tooth_number IS NULL OR (tooth_number / 10 BETWEEN 1 AND 4 AND tooth_number % 10 BETWEEN 1 AND 8) OR (tooth_number / 10 BETWEEN 5 AND 8 AND tooth_number % 10 BETWEEN 1 AND 5)");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.TreatmentRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("integer")
+                        .HasColumnName("appointment_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DentistId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dentist_id");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_treatment_records");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_treatment_records_appointment_id");
+
+                    b.HasIndex("DentistId")
+                        .HasDatabaseName("ix_treatment_records_dentist_id");
+
+                    b.ToTable("treatment_records", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.WaitlistEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<int?>("DentistId")
+                        .HasColumnType("integer")
+                        .HasColumnName("dentist_id");
+
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("notified_at");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("patient_id");
+
+                    b.Property<int>("RequiredMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("required_minutes");
+
+                    b.Property<TimeOnly?>("SlotStart")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("slot_start");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_waitlist_entries");
+
+                    b.HasIndex("DentistId")
+                        .HasDatabaseName("ix_waitlist_entries_dentist_id");
+
+                    b.HasIndex("Date", "Status")
+                        .HasDatabaseName("ix_waitlist_entries_date_status");
+
+                    b.HasIndex("PatientId", "Status")
+                        .HasDatabaseName("ix_waitlist_entries_patient_id_status");
+
+                    b.ToTable("waitlist_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_waitlist_entries_required_minutes", "required_minutes > 0");
                         });
                 });
 
@@ -1342,6 +1643,34 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Language");
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.Notification", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Booking", "Booking")
+                        .WithMany("Notifications")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_notifications_bookings_booking_id");
+
+                    b.HasOne("Clinic.Data.Entities.Patient", "RecipientPatient")
+                        .WithMany()
+                        .HasForeignKey("RecipientPatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_patients_recipient_patient_id");
+
+                    b.HasOne("Clinic.Data.Entities.WaitlistEntry", "WaitlistEntry")
+                        .WithMany()
+                        .HasForeignKey("WaitlistEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_notifications_waitlist_entries_waitlist_entry_id");
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("RecipientPatient");
+
+                    b.Navigation("WaitlistEntry");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
                 {
                     b.HasOne("Clinic.Data.Entities.ApplicationUser", "User")
@@ -1461,6 +1790,68 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Dentist");
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.TreatmentItem", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Procedure", "Procedure")
+                        .WithMany()
+                        .HasForeignKey("ProcedureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_treatment_items_procedures_procedure_id");
+
+                    b.HasOne("Clinic.Data.Entities.TreatmentRecord", "TreatmentRecord")
+                        .WithMany("Items")
+                        .HasForeignKey("TreatmentRecordId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_treatment_items_treatment_records_treatment_record_id");
+
+                    b.Navigation("Procedure");
+
+                    b.Navigation("TreatmentRecord");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.TreatmentRecord", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Appointment", "Appointment")
+                        .WithOne("TreatmentRecord")
+                        .HasForeignKey("Clinic.Data.Entities.TreatmentRecord", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_treatment_records_appointments_appointment_id");
+
+                    b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
+                        .WithMany()
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_treatment_records_dentists_dentist_id");
+
+                    b.Navigation("Appointment");
+
+                    b.Navigation("Dentist");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.WaitlistEntry", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
+                        .WithMany()
+                        .HasForeignKey("DentistId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_waitlist_entries_dentists_dentist_id");
+
+                    b.HasOne("Clinic.Data.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_waitlist_entries_patients_patient_id");
+
+                    b.Navigation("Dentist");
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.WorkingHours", b =>
                 {
                     b.HasOne("Clinic.Data.Entities.Dentist", "Dentist")
@@ -1540,11 +1931,15 @@ namespace Clinic.Data.Migrations
             modelBuilder.Entity("Clinic.Data.Entities.Appointment", b =>
                 {
                     b.Navigation("Procedures");
+
+                    b.Navigation("TreatmentRecord");
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Booking", b =>
                 {
                     b.Navigation("Appointments");
+
+                    b.Navigation("Notifications");
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Dentist", b =>
@@ -1585,6 +1980,11 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Procedures");
 
                     b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.TreatmentRecord", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

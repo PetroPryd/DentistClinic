@@ -36,10 +36,17 @@ namespace Clinic.Data
         public DbSet<PatientRelation> PatientRelations => Set<PatientRelation>();
         public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
 
-        // Booking
+        // Booking and clinical
         public DbSet<Booking> Bookings => Set<Booking>();
         public DbSet<Appointment> Appointments => Set<Appointment>();
         public DbSet<AppointmentProcedure> AppointmentProcedures => Set<AppointmentProcedure>();
+        public DbSet<TreatmentRecord> TreatmentRecords => Set<TreatmentRecord>();
+        public DbSet<TreatmentItem> TreatmentItems => Set<TreatmentItem>();
+
+        // Notifications, waitlist, audit
+        public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<WaitlistEntry> WaitlistEntries => Set<WaitlistEntry>();
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
         protected override void ConfigureConventions(ModelConfigurationBuilder c)
         {
@@ -53,13 +60,17 @@ namespace Clinic.Data
             c.Properties<BookingStatus>().HaveConversion<string>().HaveMaxLength(30);
             c.Properties<BookingSource>().HaveConversion<string>().HaveMaxLength(30);
             c.Properties<AppointmentStatus>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<NotificationType>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<NotificationChannel>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<NotificationStatus>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<WaitlistStatus>().HaveConversion<string>().HaveMaxLength(30);
+            c.Properties<AuditAction>().HaveConversion<string>().HaveMaxLength(30);
         }
 
         protected override void OnModelCreating(ModelBuilder b)
         {
             base.OnModelCreating(b);
 
-            // PostgreSQL extension needed by the overlap exclusion constraints
             b.HasPostgresExtension("btree_gist");
 
             b.Entity<ApplicationUser>().ToTable("users");

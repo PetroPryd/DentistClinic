@@ -33,5 +33,6 @@ namespace Clinic.Data.Entities
         public Dentist Dentist { get; set; } = null!;
         public ApplicationUser? CancelledByUser { get; set; }
         public List<AppointmentProcedure> Procedures { get; set; } = new();
+        public TreatmentRecord? TreatmentRecord { get; set; }     // null until the dentist writes it
     }
 }

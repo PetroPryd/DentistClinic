@@ -27,5 +27,6 @@ namespace Clinic.Data.Entities
         public Patient ContactPatient { get; set; } = null!;
         public ApplicationUser? BookedByUser { get; set; }
         public List<Appointment> Appointments { get; set; } = new();
+        public List<Notification> Notifications { get; set; } = new();
     }
 }

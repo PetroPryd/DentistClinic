@@ -389,6 +389,74 @@ namespace Clinic.Data.Migrations
                     b.ToTable("bookings", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.ClinicClosure", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clinic_closures");
+
+                    b.HasIndex("StartDate", "EndDate")
+                        .HasDatabaseName("ix_clinic_closures_start_date_end_date");
+
+                    b.ToTable("clinic_closures", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clinic_closures_range", "end_date >= start_date");
+                        });
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.ClinicOpeningHours", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<TimeOnly>("Closes")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("closes");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer")
+                        .HasColumnName("day_of_week");
+
+                    b.Property<TimeOnly>("Opens")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("opens");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clinic_opening_hours");
+
+                    b.HasIndex("DayOfWeek")
+                        .HasDatabaseName("ix_clinic_opening_hours_day_of_week");
+
+                    b.ToTable("clinic_opening_hours", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_clinic_opening_hours_range", "closes > opens");
+                        });
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.ClinicSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -672,6 +740,60 @@ namespace Clinic.Data.Migrations
                     b.ToTable("dentist_translations", (string)null);
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.FaqItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id")
+                        .HasName("pk_faq_items");
+
+                    b.ToTable("faq_items", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.FaqItemTranslation", b =>
+                {
+                    b.Property<int>("FaqItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("faq_item_id");
+
+                    b.Property<string>("LanguageCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("answer");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("question");
+
+                    b.HasKey("FaqItemId", "LanguageCode")
+                        .HasName("pk_faq_item_translations");
+
+                    b.HasIndex("LanguageCode")
+                        .HasDatabaseName("ix_faq_item_translations_language_code");
+
+                    b.ToTable("faq_item_translations", (string)null);
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Language", b =>
                 {
                     b.Property<string>("Code")
@@ -807,6 +929,60 @@ namespace Clinic.Data.Migrations
                         .HasFilter("status = 'Pending' AND booking_id IS NOT NULL");
 
                     b.ToTable("notifications", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.PageContent", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_url");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Key")
+                        .HasName("pk_page_contents");
+
+                    b.ToTable("page_contents", (string)null);
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.PageContentTranslation", b =>
+                {
+                    b.Property<string>("PageContentKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("page_content_key");
+
+                    b.Property<string>("LanguageCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("PageContentKey", "LanguageCode")
+                        .HasName("pk_page_content_translations");
+
+                    b.HasIndex("LanguageCode")
+                        .HasDatabaseName("ix_page_content_translations_language_code");
+
+                    b.ToTable("page_content_translations", (string)null);
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
@@ -1643,6 +1819,27 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Language");
                 });
 
+            modelBuilder.Entity("Clinic.Data.Entities.FaqItemTranslation", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.FaqItem", "FaqItem")
+                        .WithMany("Translations")
+                        .HasForeignKey("FaqItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_faq_item_translations_faq_items_faq_item_id");
+
+                    b.HasOne("Clinic.Data.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_faq_item_translations_languages_language_code");
+
+                    b.Navigation("FaqItem");
+
+                    b.Navigation("Language");
+                });
+
             modelBuilder.Entity("Clinic.Data.Entities.Notification", b =>
                 {
                     b.HasOne("Clinic.Data.Entities.Booking", "Booking")
@@ -1669,6 +1866,27 @@ namespace Clinic.Data.Migrations
                     b.Navigation("RecipientPatient");
 
                     b.Navigation("WaitlistEntry");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.PageContentTranslation", b =>
+                {
+                    b.HasOne("Clinic.Data.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_content_translations_languages_language_code");
+
+                    b.HasOne("Clinic.Data.Entities.PageContent", "PageContent")
+                        .WithMany("Translations")
+                        .HasForeignKey("PageContentKey")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_content_translations_page_contents_page_content_key");
+
+                    b.Navigation("Language");
+
+                    b.Navigation("PageContent");
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>
@@ -1953,6 +2171,16 @@ namespace Clinic.Data.Migrations
                     b.Navigation("Translations");
 
                     b.Navigation("WorkingHours");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.FaqItem", b =>
+                {
+                    b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("Clinic.Data.Entities.PageContent", b =>
+                {
+                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("Clinic.Data.Entities.Patient", b =>

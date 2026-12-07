@@ -13,9 +13,15 @@ namespace Clinic.Data
     {
         public ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base(options) { }
 
-        // Settings
+        // Settings and content
         public DbSet<Language> Languages => Set<Language>();
         public DbSet<ClinicSettings> ClinicSettings => Set<ClinicSettings>();
+        public DbSet<ClinicOpeningHours> ClinicOpeningHours => Set<ClinicOpeningHours>();
+        public DbSet<ClinicClosure> ClinicClosures => Set<ClinicClosure>();
+        public DbSet<PageContent> PageContents => Set<PageContent>();
+        public DbSet<PageContentTranslation> PageContentTranslations => Set<PageContentTranslation>();
+        public DbSet<FaqItem> FaqItems => Set<FaqItem>();
+        public DbSet<FaqItemTranslation> FaqItemTranslations => Set<FaqItemTranslation>();
 
         // Catalog
         public DbSet<ProcedureCategory> ProcedureCategories => Set<ProcedureCategory>();

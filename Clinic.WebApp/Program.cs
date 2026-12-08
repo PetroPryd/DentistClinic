@@ -1,32 +1,59 @@
 using Clinic.Data;
+using Clinic.Data.Entities;
+using Clinic.Data.Seeding;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddClinicDatabase(builder.Configuration.GetConnectionString("ClinicDb"));
+
+// Identity: users, roles, password hashing, sign-in cookie.
+// Password rules, lockout and the login pages come in step 17.
+builder.Services
+    .AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddEntityFrameworkStores<ClinicDbContext>()   // store users and roles in our DbContext
+    .AddDefaultTokenProviders();                   // tokens for password reset / email confirmation
+
+// Seeding: options from the "Seed" section, the seeder itself per scope
+builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
+builder.Services.AddScoped<DatabaseSeeder>();
+builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection(SeedOptions.SectionName));
+builder.Services.AddScoped<DemoDataSeeder>();
+builder.Services.AddScoped<DatabaseSeeder>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Migrate and seed before the first request.
+// The DbContext is "scoped" (one per request), and at startup there is no request,
+// so we create a scope by hand and dispose of it when we're done.
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+    await seeder.SeedAsync();
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
 app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

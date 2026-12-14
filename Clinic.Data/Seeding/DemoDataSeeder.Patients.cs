@@ -25,7 +25,7 @@ namespace Clinic.Data.Seeding
                 Relationship = Relationship.Child,
                 CanBook = true,
                 CanViewHistory = true,
-                CreatedAt = DateTime.Now
+                CreatedAt = _clock.Now
             });
 
             // Save first: the consent for Luka needs Marija's id (RecordedByPatientId has no navigation)
@@ -53,7 +53,7 @@ namespace Clinic.Data.Seeding
                 NormalizedEmail = email?.Trim().ToLowerInvariant(),
                 Phone = phone,
                 PreferredLanguageCode = language,
-                CreatedAt = DateTime.Now
+                CreatedAt = _clock.Now
             };
 
             _db.Patients.Add(patient);
@@ -68,7 +68,7 @@ namespace Clinic.Data.Seeding
                 Type = type,
                 PolicyVersion = "2026-11",
                 Granted = true,
-                RecordedAt = DateTime.Now,
+                RecordedAt = _clock.Now,
                 RecordedByPatientId = recordedBy?.Id
             });
     }

@@ -53,7 +53,7 @@ namespace Clinic.Data.Seeding
 
             var cancelled = NewAppointment(olena, ana, At(Workday(2), 9), AppointmentStatus.Cancelled,
                 p["checkup"]);
-            cancelled.CancelledAt = DateTime.Now;
+            cancelled.CancelledAt = _clock.Now;
             cancelled.CancellationReason = "Pacijentica putuje";
             AddBooking(olena, null, BookingSource.Online, cancelled);
 
@@ -75,7 +75,7 @@ namespace Clinic.Data.Seeding
 
         // One appointment with its procedures. Price and duration are copied (snapshot), and
         // the end time is the start plus the total duration.
-        private static Appointment NewAppointment(Patient patient, Dentist dentist, DateTime startsAt,
+        private Appointment NewAppointment(Patient patient, Dentist dentist, DateTime startsAt,
             AppointmentStatus status, params Procedure[] procedures)
         {
             var minutes = procedures.Sum(x => x.DurationMinutes);
@@ -89,7 +89,7 @@ namespace Clinic.Data.Seeding
                 Status = status,
                 TotalPrice = procedures.Sum(x => x.Price),
                 // past appointments were "booked" a week before; upcoming ones just now
-                CreatedAt = startsAt < DateTime.Now ? startsAt.AddDays(-7) : DateTime.Now,
+                CreatedAt = startsAt < _clock.Now ? startsAt.AddDays(-7) : _clock.Now,
                 Procedures = procedures
                     .Select(x => new AppointmentProcedure
                     {
@@ -102,12 +102,12 @@ namespace Clinic.Data.Seeding
         }
 
         // Each item: which procedure, and on which tooth (null = not tooth-specific)
-        private static TreatmentRecord NewRecord(Dentist dentist, string notes,
+        private TreatmentRecord NewRecord(Dentist dentist, string notes,
             params (Procedure Procedure, short? Tooth)[] items) => new()
             {
                 Dentist = dentist,
                 Notes = notes,
-                CreatedAt = DateTime.Now,
+                CreatedAt = _clock.Now,
                 Items = items
                 .Select(i => new TreatmentItem { Procedure = i.Procedure, ToothNumber = i.Tooth })
                 .ToList()

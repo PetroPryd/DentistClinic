@@ -24,8 +24,6 @@ namespace Clinic.Data.Entities
         [MaxLength(50)] public string Phone { get; set; } = "";
         [MaxLength(200)] public string Email { get; set; } = "";
         [MaxLength(1000)] public string? MapEmbedUrl { get; set; }
-
-        [MaxLength(50)] public string TimeZoneId { get; set; } = "Europe/Zagreb";
         [MaxLength(10)] public string DefaultLanguageCode { get; set; } = "hr";
 
         // Scheduling rules

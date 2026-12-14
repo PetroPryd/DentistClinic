@@ -75,7 +75,7 @@ namespace Clinic.Data.Seeding
             _db.PageContents.Add(new PageContent
             {
                 Key = key,
-                UpdatedAt = DateTime.Now,
+                UpdatedAt = _clock.Now,
                 Translations = Translate(title, body, (lang, t, b) =>
                     new PageContentTranslation { LanguageCode = lang, Title = t, Body = b })
             });

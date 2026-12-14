@@ -1,6 +1,7 @@
 using Clinic.Data;
 using Clinic.Data.Entities;
 using Clinic.Data.Seeding;
+using Clinic.Data.Time;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddClinicDatabase(builder.Configuration.GetConnectionString("ClinicDb"));
+builder.Services.Configure<ClinicOptions>(builder.Configuration.GetSection(ClinicOptions.SectionName));
+builder.Services.AddClinicClock();
 
 // Identity: users, roles, password hashing, sign-in cookie.
 // Password rules, lockout and the login pages come in step 17.

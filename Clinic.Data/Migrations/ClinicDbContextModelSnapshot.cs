@@ -573,12 +573,6 @@ namespace Clinic.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("sms_enabled");
 
-                    b.Property<string>("TimeZoneId")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("time_zone_id");
-
                     b.Property<int>("VerificationWindowMinutes")
                         .HasColumnType("integer")
                         .HasColumnName("verification_window_minutes");

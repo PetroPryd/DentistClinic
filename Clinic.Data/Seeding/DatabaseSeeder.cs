@@ -1,4 +1,5 @@
 ﻿using Clinic.Data.Entities;
+using Clinic.Data.Time;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -17,6 +18,7 @@ namespace Clinic.Data.Seeding
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole<int>> _roleManager;
         private readonly DemoDataSeeder _demoDataSeeder;
+        private readonly ClinicClock _clock;
         private readonly SeedOptions _options;
         private readonly ILogger<DatabaseSeeder> _logger;
 
@@ -25,6 +27,7 @@ namespace Clinic.Data.Seeding
             UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole<int>> roleManager,
             DemoDataSeeder demoDataSeeder,
+            ClinicClock clock,
             IOptions<SeedOptions> options,
             ILogger<DatabaseSeeder> logger)
         {
@@ -32,20 +35,23 @@ namespace Clinic.Data.Seeding
             _userManager = userManager;
             _roleManager = roleManager;
             _demoDataSeeder = demoDataSeeder;
+            _clock = clock;
             _options = options.Value;
             _logger = logger;
         }
 
         public async Task SeedAsync()
         {
+            // 1. Same as "dotnet ef database update": applies migrations that haven't run yet
             await _db.Database.MigrateAsync();
 
+            // 2-5. Reference data every clinic needs
             await SeedLanguagesAsync();
             await SeedSettingsAsync();
             await SeedRolesAsync();
             await SeedAdminAsync();
 
-            // Only on the demo site, never for a real clinic
+            // 6. Only on the demo site, never for a real clinic
             if (_options.DemoData)
                 await _demoDataSeeder.SeedAsync();
         }
@@ -67,6 +73,8 @@ namespace Clinic.Data.Seeding
         {
             if (await _db.ClinicSettings.AnyAsync()) return;
 
+            // An invented clinic: the demo must never look like a real one.
+            // example.com is a domain reserved for examples; it can't belong to anyone.
             _db.ClinicSettings.Add(new ClinicSettings
             {
                 Name = "Dental Studio Demo",
@@ -76,6 +84,7 @@ namespace Clinic.Data.Seeding
                 Phone = "+385 1 000 0000",
                 Email = "info@example.com",
                 IsDemo = _options.DemoData
+                // everything else keeps the defaults from the entity
             });
 
             await _db.SaveChangesAsync();
@@ -110,15 +119,17 @@ namespace Clinic.Data.Seeding
                 EmailConfirmed = true,
                 FirstName = "Clinic",
                 LastName = "Admin",
-                CreatedAt = DateTime.Now
+                CreatedAt = _clock.Now
             };
 
+            // UserManager hashes the password and fills normalized_email, security_stamp etc.
             EnsureSucceeded(await _userManager.CreateAsync(admin, _options.AdminPassword), "create the admin user");
             EnsureSucceeded(await _userManager.AddToRoleAsync(admin, Roles.Admin), "give the admin user the Admin role");
 
             _logger.LogInformation("Created admin account {Email}", _options.AdminEmail);
         }
 
+        // Identity methods don't throw on failure; they return a result with a list of errors.
         // internal (not private): DemoDataSeeder uses it too. internal = visible inside Clinic.Data only.
         internal static void EnsureSucceeded(IdentityResult result, string action)
         {

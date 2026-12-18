@@ -1,3 +1,4 @@
+using Clinic.Business;
 using Clinic.Data;
 using Clinic.Data.Entities;
 using Clinic.Data.Seeding;
@@ -11,9 +12,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddClinicDatabase(builder.Configuration.GetConnectionString("ClinicDb"));
 builder.Services.Configure<ClinicOptions>(builder.Configuration.GetSection(ClinicOptions.SectionName));
 builder.Services.AddClinicClock();
+builder.Services.AddClinicBusiness();
 
 // Identity: users, roles, password hashing, sign-in cookie.
-// Password rules, lockout and the login pages come in step 17.
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
     {

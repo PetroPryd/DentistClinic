@@ -10,6 +10,12 @@ namespace Clinic.Data
 {
     public static class DependencyInjection
     {
+        // The one place that says how to talk to the database.
+        // Used by the app (below) and by the tests, so both behave identically.
+        public static DbContextOptionsBuilder UseClinicDatabase(this DbContextOptionsBuilder builder, string connectionString) =>
+            builder.UseNpgsql(connectionString)
+                   .UseSnakeCaseNamingConvention();
+
         public static IServiceCollection AddClinicDatabase(this IServiceCollection services, string? connectionString)
         {
             if (string.IsNullOrWhiteSpace(connectionString))
@@ -17,22 +23,14 @@ namespace Clinic.Data
                     "Connection string 'ClinicDb' is missing. Set it with dotnet user-secrets (development) " +
                     "or the ConnectionStrings__ClinicDb environment variable (server).");
 
-            services.AddDbContext<ClinicDbContext>(options =>
-                options.UseNpgsql(connectionString)
-                       .UseSnakeCaseNamingConvention());
-
+            services.AddDbContext<ClinicDbContext>(options => options.UseClinicDatabase(connectionString));
             return services;
         }
 
         public static IServiceCollection AddClinicClock(this IServiceCollection services)
         {
-            // TryAdd: only if nobody registered a TimeProvider before, so a test can register
-            // a FakeTimeProvider first and this line leaves it alone.
             services.TryAddSingleton(TimeProvider.System);
-
-            // Singleton: one clock for the whole app (it has no state that changes)
             services.AddSingleton<ClinicClock>();
-
             return services;
         }
     }
